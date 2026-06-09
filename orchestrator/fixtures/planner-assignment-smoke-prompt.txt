@@ -1,0 +1,1 @@
+Build a small billing library. Produce a language-agnostic design doc first. Then create a JavaScript-specific implementation spec, write JavaScript tests from that spec, implement the library in JavaScript, validate it, and review the result. Keep the workflow sequential and reviewable.

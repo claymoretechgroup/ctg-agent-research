@@ -1,0 +1,23 @@
+{
+  "name": "agent-proc-queue",
+  "version": "0.1.0",
+  "description": "POC for a queue/message-driven agent task execution model",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test tests/helpers/*.test.js tests/project/*.test.js tests/vizor/*.test.js tests/worker/*.test.js tests/runtime/context-between-execution.test.js tests/runtime/lifecycle.test.js tests/runtime/message-routing.test.js tests/runtime/error-handling.test.js tests/runtime/path-resolution.test.js",
+    "test:hermes": "RUN_HERMES_EVAL=1 node --test tests/runtime/hermes-eval.test.js",
+    "test:all": "npm test && npm run test:hermes"
+  },
+  "keywords": [
+    "agent",
+    "queue",
+    "orchestration",
+    "poc"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "ctg-js-test": "github:claymoretechgroup/ctg-js-test"
+  }
+}

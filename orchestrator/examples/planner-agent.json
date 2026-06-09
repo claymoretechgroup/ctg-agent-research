@@ -1,0 +1,20 @@
+{
+  "id": 1,
+  "name": "project-planner",
+  "role": "planner",
+  "runtime_config_path": "agents/project-planner.md",
+  "instructions": "Transform a natural-language project description into valid alpha.v1 project graph IR using only allowed fields, stable task IDs, and allowed transition keys.",
+  "toolsets": [],
+  "skills": ["plan"],
+  "constraints": [
+    "Emit only valid alpha.v1 project graph IR",
+    "Do not emit runtime state",
+    "Do not emit extra top-level fields",
+    "Use only allowed transition keys",
+    "Use END and WAIT sentinels explicitly when needed"
+  ],
+  "max_iterations": 8,
+  "execution_strategy": "delegate",
+  "enabled": true,
+  "description": "Planner agent used by the orchestrator as the first step after a project description is received."
+}

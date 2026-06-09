@@ -1,0 +1,123 @@
+{
+  "version": "1.0",
+  "project": {
+    "title": "Build CTG API Client",
+    "description": "Design, specify, implement, validate, and review a minimal language-agnostic HTTP client with a single request primitive, typed transport/validation errors, deterministic header/body behavior, multipart upload support, and a conformance-focused compatibility contract.",
+    "target_language": "javascript"
+  },
+  "entry_task_id": "write_design_doc",
+  "tasks": [
+    {
+      "id": "write_design_doc",
+      "title": "Write canonical language-agnostic design document",
+      "description": "Produce the authoritative design document defining the required public API, execution primitive, validation rules, error model, response shape, security defaults, and explicit out-of-scope behaviors for the CTG API Client.",
+      "input_artifact_ref": null,
+      "output_artifact_ref": "artifacts/design-agnostic.md",
+      "transitions": {
+        "completed": "write_language_spec",
+        "needs_more_info": "WAIT"
+      },
+      "assignment_resolution": {
+        "assigned_agent_id": 2,
+        "status": "assigned",
+        "reason": "Matched design-doc task to the only enabled designer agent with the design-doc skill.",
+        "resolver": "assignment-pass"
+      }
+    },
+    {
+      "id": "write_language_spec",
+      "title": "Write language-specific implementation spec",
+      "description": "Translate the canonical design into a language/runtime-specific specification that preserves behavior while mapping file sources, async model, HTTP library usage, timeout/cancellation handling, and multipart construction to the target environment.",
+      "input_artifact_ref": "artifacts/design-agnostic.md",
+      "output_artifact_ref": "artifacts/design-language.md",
+      "transitions": {
+        "completed": "write_conformance_tests",
+        "needs_more_info": "WAIT"
+      },
+      "assignment_resolution": {
+        "assigned_agent_id": 3,
+        "status": "assigned",
+        "reason": "Matched spec-stage JavaScript work to the enabled JavaScript engineer.",
+        "resolver": "assignment-pass"
+      }
+    },
+    {
+      "id": "write_conformance_tests",
+      "title": "Write conformance and security tests",
+      "description": "Create the test suite covering construction, method validation, header validation, header merge priority, token behavior, body auto-detection, multipart upload, response normalization, JSON/raw parsing, transport error classification, HTTP_ERROR escalation pattern, SSRF allowlists, security defaults, redaction, max_response_bytes, and URL construction.",
+      "input_artifact_ref": "artifacts/design-language.md",
+      "output_artifact_ref": "artifacts/conformance-tests.patch",
+      "transitions": {
+        "completed": "implement_client",
+        "needs_more_info": "WAIT"
+      },
+      "assignment_resolution": {
+        "assigned_agent_id": 3,
+        "status": "assigned",
+        "reason": "Matched tests-stage JavaScript work to the enabled JavaScript engineer.",
+        "resolver": "assignment-pass"
+      }
+    },
+    {
+      "id": "implement_client",
+      "title": "Implement CTG API Client",
+      "description": "Implement the client so all instance methods delegate to the single request primitive, required validation occurs in the documented order, typed errors are emitted correctly, and default behavior matches the design document exactly.",
+      "input_artifact_ref": "artifacts/design-language.md",
+      "output_artifact_ref": "artifacts/implementation.patch",
+      "transitions": {
+        "completed": "run_validation",
+        "needs_more_info": "WAIT"
+      },
+      "assignment_resolution": {
+        "assigned_agent_id": 3,
+        "status": "assigned",
+        "reason": "Matched implementation-stage JavaScript work to the enabled JavaScript engineer.",
+        "resolver": "assignment-pass"
+      }
+    },
+    {
+      "id": "run_validation",
+      "title": "Run conformance validation",
+      "description": "Execute the conformance and security test suite against the implementation and collect results showing whether the client satisfies the documented behavior and default guarantees.",
+      "input_artifact_ref": "artifacts/implementation.patch",
+      "output_artifact_ref": "artifacts/test-results.json",
+      "transitions": {
+        "completed": "review_implementation",
+        "needs_more_info": "implement_client"
+      },
+      "assignment_resolution": {
+        "assigned_agent_id": 3,
+        "status": "assigned",
+        "reason": "Matched tests-stage JavaScript work to the enabled JavaScript engineer.",
+        "resolver": "assignment-pass"
+      }
+    },
+    {
+      "id": "review_implementation",
+      "title": "Review implementation for parity and safety",
+      "description": "Review the implementation and tests for design-document parity, missing edge cases, security-default compliance, redaction safety, and forbidden behavior drift beyond the documented API contract.",
+      "input_artifact_ref": "artifacts/test-results.json",
+      "output_artifact_ref": "artifacts/review.md",
+      "transitions": {
+        "completed": "END",
+        "error": "implement_client",
+        "needs_more_info": "WAIT"
+      },
+      "response_contract": {
+        "semantic_rules": [
+          {
+            "field": "blocking_findings",
+            "condition": "non_empty_list",
+            "force_status": "error"
+          }
+        ]
+      },
+      "assignment_resolution": {
+        "assigned_agent_id": 6,
+        "status": "assigned",
+        "reason": "Matched final review task to the enabled reviewer agent for adversarial post-implementation inspection.",
+        "resolver": "assignment-pass"
+      }
+    }
+  ]
+}

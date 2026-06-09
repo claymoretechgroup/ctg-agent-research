@@ -1,0 +1,81 @@
+{
+  "version": "alpha.v1",
+  "project": {
+    "title": "Implement feature X",
+    "description": "Generate and implement feature X through staged design, testing, implementation, and review."
+  },
+  "tasks": [
+    {
+      "id": "design_generic",
+      "title": "Write language-agnostic design doc",
+      "description": "Create a language-agnostic design document describing behavior and interfaces.",
+      "proposed_assigned_agent_id": 1,
+      "input_artifact_ref": null,
+      "output_artifact_ref": "artifact:design_generic",
+      "transitions": {
+        "completed": "design_language",
+        "failed": "WAIT"
+      }
+    },
+    {
+      "id": "design_language",
+      "title": "Write language-specific design doc",
+      "description": "Transform the generic design into a language-specific design suitable for implementation.",
+      "proposed_assigned_agent_id": 2,
+      "input_artifact_ref": "artifact:design_generic",
+      "output_artifact_ref": "artifact:design_language",
+      "transitions": {
+        "completed": "write_tests",
+        "failed": "WAIT"
+      }
+    },
+    {
+      "id": "write_tests",
+      "title": "Write tests",
+      "description": "Generate tests from the language-specific design.",
+      "proposed_assigned_agent_id": 3,
+      "input_artifact_ref": "artifact:design_language",
+      "output_artifact_ref": "artifact:tests",
+      "transitions": {
+        "completed": "implementation",
+        "failed": "WAIT"
+      }
+    },
+    {
+      "id": "implementation",
+      "title": "Implement code",
+      "description": "Implement the feature to satisfy the design and tests.",
+      "proposed_assigned_agent_id": 4,
+      "input_artifact_ref": "artifact:tests",
+      "output_artifact_ref": "artifact:implementation",
+      "transitions": {
+        "completed": "run_tests",
+        "failed": "WAIT"
+      }
+    },
+    {
+      "id": "run_tests",
+      "title": "Run tests",
+      "description": "Execute the generated test suite against the implementation.",
+      "proposed_assigned_agent_id": 4,
+      "input_artifact_ref": "artifact:implementation",
+      "output_artifact_ref": "artifact:test_results",
+      "transitions": {
+        "completed": "review_code",
+        "failed": "implementation"
+      }
+    },
+    {
+      "id": "review_code",
+      "title": "Review code quality",
+      "description": "Review the implementation for quality and correctness.",
+      "proposed_assigned_agent_id": 5,
+      "input_artifact_ref": "artifact:implementation",
+      "output_artifact_ref": "artifact:review_feedback",
+      "transitions": {
+        "completed": "END",
+        "changes_requested": "implementation"
+      }
+    }
+  ]
+}

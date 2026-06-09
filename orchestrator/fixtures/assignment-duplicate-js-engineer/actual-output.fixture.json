@@ -1,0 +1,120 @@
+{
+  "version": "1.0",
+  "project_graph": {
+    "version": "alpha.v1",
+    "project": {
+      "title": "Billing Library Alpha",
+      "description": "Produce a language-agnostic design, then language-specific specs and implementations for a small billing library."
+    },
+    "tasks": [
+      {
+        "id": "design_doc",
+        "title": "Write language-agnostic design doc",
+        "description": "Draft a language-agnostic design document for the billing library behavior and interfaces.",
+        "input_artifact_ref": null,
+        "output_artifact_ref": "artifact:design_doc",
+        "transitions": {
+          "completed": "js_spec",
+          "failed": "WAIT"
+        },
+        "assignment_resolution": {
+          "assigned_agent_id": 2,
+          "status": "assigned",
+          "reason": "Matched design-doc task to the only enabled designer agent with the design-doc skill.",
+          "resolver": "assignment-pass"
+        }
+      },
+      {
+        "id": "js_spec",
+        "title": "Write JavaScript spec",
+        "description": "Transform the approved design doc into a JavaScript-specific implementation spec using ES module conventions.",
+        "input_artifact_ref": "artifact:design_doc",
+        "output_artifact_ref": "artifact:js_spec",
+        "transitions": {
+          "completed": "python_spec",
+          "failed": "WAIT"
+        },
+        "assignment_resolution": {
+          "assigned_agent_id": null,
+          "status": "conflict",
+          "reason": "Multiple enabled JavaScript engineers are plausible matches for the task.",
+          "resolver": "assignment-pass"
+        }
+      },
+      {
+        "id": "python_spec",
+        "title": "Write Python spec",
+        "description": "Transform the approved design doc into a Python-specific implementation spec.",
+        "proposed_assigned_agent_id": 3,
+        "input_artifact_ref": "artifact:design_doc",
+        "output_artifact_ref": "artifact:python_spec",
+        "transitions": {
+          "completed": "python_tests",
+          "failed": "WAIT"
+        },
+        "assignment_resolution": {
+          "assigned_agent_id": 4,
+          "status": "assigned",
+          "reason": "Overrode the planner hint because the task clearly targets Python and matches the enabled Python engineer.",
+          "resolver": "assignment-pass"
+        }
+      },
+      {
+        "id": "python_tests",
+        "title": "Write Python tests",
+        "description": "Create a Python test suite from the approved Python spec using project test conventions.",
+        "input_artifact_ref": "artifact:python_spec",
+        "output_artifact_ref": "artifact:python_tests",
+        "transitions": {
+          "completed": "go_spec",
+          "failed": "WAIT"
+        },
+        "assignment_resolution": {
+          "assigned_agent_id": 4,
+          "status": "assigned",
+          "reason": "Matched tests-stage Python work to the enabled Python engineer.",
+          "resolver": "assignment-pass"
+        }
+      },
+      {
+        "id": "go_spec",
+        "title": "Write Go spec",
+        "description": "Transform the approved design doc into a Go-specific implementation spec.",
+        "input_artifact_ref": "artifact:design_doc",
+        "output_artifact_ref": "artifact:go_spec",
+        "transitions": {
+          "completed": "implementation",
+          "failed": "WAIT"
+        },
+        "assignment_resolution": {
+          "assigned_agent_id": null,
+          "status": "unassigned",
+          "reason": "No enabled engineer matched the Go-specific downstream task.",
+          "resolver": "assignment-pass"
+        }
+      },
+      {
+        "id": "implementation",
+        "title": "Implement library",
+        "description": "Implement the library to satisfy the approved spec and tests.",
+        "input_artifact_ref": "artifact:tests",
+        "output_artifact_ref": "artifact:implementation",
+        "transitions": {
+          "completed": "END",
+          "failed": "WAIT"
+        },
+        "assignment_resolution": {
+          "assigned_agent_id": null,
+          "status": "conflict",
+          "reason": "Both js-engineer and python-engineer are plausible implementation matches because the task does not specify a target language.",
+          "resolver": "assignment-pass"
+        }
+      }
+    ]
+  },
+  "summary": {
+    "assigned_tasks": 3,
+    "unassigned_tasks": 1,
+    "conflicted_tasks": 2
+  }
+}

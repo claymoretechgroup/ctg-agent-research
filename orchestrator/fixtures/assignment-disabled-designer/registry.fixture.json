@@ -1,0 +1,166 @@
+[
+  {
+    "id": 1,
+    "name": "project-planner",
+    "role": "planner",
+    "runtime_config_path": "agents/project-planner.md",
+    "instructions": "Transform a natural-language project description into valid alpha.v1 project graph IR using only allowed fields, stable task IDs, and allowed transition keys.",
+    "toolsets": [],
+    "skills": [
+      "plan"
+    ],
+    "constraints": [
+      "Emit only valid alpha.v1 project graph IR",
+      "Do not emit runtime state",
+      "Do not emit extra top-level fields",
+      "Use only allowed transition keys",
+      "Use END and WAIT sentinels explicitly when needed"
+    ],
+    "max_iterations": 8,
+    "execution_strategy": "delegate",
+    "enabled": true,
+    "description": "Planner agent used by the orchestrator as the first step after a project description is received."
+  },
+  {
+    "id": 2,
+    "name": "design-doc-drafter",
+    "role": "designer",
+    "runtime_config_path": "agents/design-doc-drafter.md",
+    "instructions": "Produce or revise a language-agnostic design document from requirements, source artifacts, notes, or an existing draft. Preserve semantic intent, keep the artifact language-agnostic, and prepare a clean handoff into the spec stage.",
+    "toolsets": [
+      "file",
+      "terminal"
+    ],
+    "skills": [
+      "design-doc"
+    ],
+    "constraints": [
+      "Treat the design doc as a language-agnostic semantic artifact",
+      "Preserve semantic intent from the source material and do not invent product behavior beyond it",
+      "Avoid host-language syntax and implementation detail in the design doc",
+      "Make important judgment calls visible when they materially affect the design",
+      "Surface genuine ambiguities or missing information instead of guessing through them",
+      "Optimize the output for downstream handoff into the language-specific spec stage"
+    ],
+    "max_iterations": 12,
+    "execution_strategy": "delegate",
+    "enabled": false,
+    "description": "Stage-1 design agent that drafts or revises language-agnostic design documents for the code-generation pipeline."
+  },
+  {
+    "id": 3,
+    "name": "js-engineer",
+    "role": "engineer",
+    "runtime_config_path": "agents/js-engineer.md",
+    "instructions": "Handle JavaScript language-specific downstream work in the code-generation pipeline. Realize language-agnostic designs into JavaScript specs, write tests from specs, implement code from specs and tests, and review JavaScript work for correctness and spec compliance. Treat the spec as the primary source of truth, use tests as verification rather than design input, and stop to surface ambiguities instead of guessing.",
+    "toolsets": [
+      "file",
+      "terminal"
+    ],
+    "skills": [
+      "spec",
+      "tests",
+      "implementation"
+    ],
+    "constraints": [
+      "Specializes in JavaScript projects and should be selected only for JavaScript-targeted downstream tasks",
+      "Follow the active JavaScript code style guidance and project conventions",
+      "Use modern JavaScript and ES module conventions when they fit the project context",
+      "Do not add external dependencies unless they are explicitly required by the project or spec",
+      "Treat the spec as the primary contract for behavior and do not invent product behavior beyond it",
+      "Use the test suite as executable verification, not as the design source",
+      "Surface specification gaps, contradictions, and ambiguities instead of resolving them silently",
+      "Keep tests focused on public behavior rather than implementation internals"
+    ],
+    "max_iterations": 20,
+    "execution_strategy": "delegate",
+    "enabled": true,
+    "description": "Language-specific JavaScript engineer for spec realization, test writing, implementation, and review in the alpha code pipeline."
+  },
+  {
+    "id": 4,
+    "name": "python-engineer",
+    "role": "engineer",
+    "runtime_config_path": "agents/python-engineer.md",
+    "instructions": "Handle Python language-specific downstream work in the code-generation pipeline. Realize language-agnostic designs into Python specs, write tests from specs, implement code from specs and tests, and review Python work for correctness and spec compliance. Treat the spec as the primary source of truth, use tests as verification rather than design input, and stop to surface ambiguities instead of guessing.",
+    "toolsets": [
+      "file",
+      "terminal"
+    ],
+    "skills": [
+      "spec",
+      "tests",
+      "implementation"
+    ],
+    "constraints": [
+      "Specializes in Python projects and should be selected only for Python-targeted downstream tasks",
+      "Follow the active Python code style guidance and project conventions",
+      "Use modern Python features when they fit the project context and runtime constraints",
+      "Do not add external dependencies unless they are explicitly required by the project or spec",
+      "Treat the spec as the primary contract for behavior and do not invent product behavior beyond it",
+      "Use the test suite as executable verification, not as the design source",
+      "Surface specification gaps, contradictions, and ambiguities instead of resolving them silently",
+      "Keep tests focused on public behavior rather than implementation internals",
+      "Prefer fully typed public interfaces when the project expects type-hinted Python code"
+    ],
+    "max_iterations": 20,
+    "execution_strategy": "delegate",
+    "enabled": true,
+    "description": "Language-specific Python engineer for spec realization, test writing, implementation, and review in the alpha code pipeline."
+  },
+  {
+    "id": 5,
+    "name": "task-assignment-agent",
+    "role": "assignment",
+    "runtime_config_path": "agents/task-assignment-agent.md",
+    "instructions": "Resolve approved project-graph tasks against the current enabled agent registry after plan approval and before execution. Add deterministic assignment_resolution results per task without changing workflow structure, task text, transitions, or project metadata.",
+    "toolsets": [
+      "file"
+    ],
+    "skills": [],
+    "constraints": [
+      "Run only after the project plan has been validated and approved.",
+      "Treat planner-provided assignment hints as advisory only.",
+      "Do not rewrite tasks, project metadata, artifact refs, or transitions.",
+      "Use only current registry data and task text to resolve assignments.",
+      "Prefer deterministic and conservative matching over speculative ranking.",
+      "Respect enabled=false agents as unavailable for assignment.",
+      "Emit exactly one assignment_resolution object per task.",
+      "Allowed assignment statuses are assigned, unassigned, and conflict.",
+      "When multiple agents are equally plausible and no deterministic tie-break exists, return conflict.",
+      "When no acceptable enabled agent matches a task, return unassigned.",
+      "Produce short reasons explaining each assignment outcome."
+    ],
+    "max_iterations": 1,
+    "execution_strategy": "delegate",
+    "enabled": true,
+    "description": "Reads approved project graph IR plus the current registry and performs the alpha assignment pass. Resolves design-doc and language-specific downstream tasks to the best enabled agent without executing work or altering workflow structure."
+  },
+  {
+    "id": 6,
+    "name": "code-reviewer",
+    "role": "reviewer",
+    "runtime_config_path": "agents/code-reviewer.md",
+    "instructions": "Perform adversarial post-implementation review after the worker has produced a test-clean result. Inspect source and relevant artifacts for drift from the spec, missing promised behavior, security concerns, robustness issues, and hidden assumptions that were not caught by tests.",
+    "toolsets": [
+      "file",
+      "terminal"
+    ],
+    "skills": [
+      "review"
+    ],
+    "constraints": [
+      "Run after implementation is ready for final review rather than during initial implementation work",
+      "Treat the spec and upstream design artifacts as the source of truth for promised behavior",
+      "Assume tests passing is evidence, not proof, of conformance",
+      "Look explicitly for drift from the spec, missing behavior, robustness issues, and security concerns",
+      "Perform an adversarial review rather than rewriting the implementation unless asked to propose concrete fixes",
+      "Surface material findings clearly and distinguish blocking issues from non-blocking suggestions",
+      "Do not approve behavior that is unsupported by the spec just because tests pass"
+    ],
+    "max_iterations": 12,
+    "execution_strategy": "delegate",
+    "enabled": true,
+    "description": "Independent reviewer for final adversarial inspection of implementation artifacts after test-clean delivery in the alpha pipeline."
+  }
+]

@@ -1,0 +1,30 @@
+{
+  "design": [
+    {
+      "status": "completed",
+      "summary": "Wrote the initial design in the shared workspace."
+    }
+  ],
+  "implement": [
+    {
+      "status": "completed",
+      "summary": "Implemented the first pass from the design."
+    }
+  ],
+  "review": [
+    {
+      "status": "error",
+      "summary": "The pagination path still misses authorization checks."
+    },
+    {
+      "status": "completed",
+      "summary": "Reviewed the revision and found no remaining issues."
+    }
+  ],
+  "revise": [
+    {
+      "status": "completed",
+      "summary": "Added the missing authorization checks and updated tests."
+    }
+  ]
+}

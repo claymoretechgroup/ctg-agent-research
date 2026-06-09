@@ -1,0 +1,295 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/execution-runtime-state.schema.json",
+  "title": "Alpha Execution Runtime State",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "workspace_path",
+    "project_status",
+    "current_task_id",
+    "history",
+    "run_log",
+    "active_run",
+    "pending_user_action"
+  ],
+  "properties": {
+    "workspace_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "project_status": {
+      "enum": [
+        "ready",
+        "in_progress",
+        "review",
+        "needs_more_info",
+        "on_hold",
+        "cancelled",
+        "completed",
+        "error"
+      ]
+    },
+    "current_task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/historyEntry"
+      }
+    },
+    "run_log": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/runLogEntry"
+      }
+    },
+    "active_run": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/activeRun"
+        }
+      ]
+    },
+    "pending_user_action": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/pendingUserAction"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "historyEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_id",
+        "from_status",
+        "to_status",
+        "summary",
+        "actor",
+        "run_id",
+        "timestamp"
+      ],
+      "properties": {
+        "task_id": { "type": "string", "minLength": 1 },
+        "from_status": {
+          "anyOf": [
+            { "type": "null" },
+            { "type": "string", "minLength": 1 }
+          ]
+        },
+        "to_status": { "type": "string", "minLength": 1 },
+        "summary": { "type": "string", "minLength": 1 },
+        "actor": { "type": "string", "minLength": 1 },
+        "run_id": {
+          "anyOf": [
+            { "type": "null" },
+            { "type": "string", "minLength": 1 }
+          ]
+        },
+        "timestamp": { "$ref": "#/$defs/timestamp" }
+      }
+    },
+    "activeRun": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "task_id",
+        "assigned_agent_id",
+        "attempt",
+        "started_at"
+      ],
+      "properties": {
+        "run_id": { "type": "string", "minLength": 1 },
+        "task_id": { "type": "string", "minLength": 1 },
+        "assigned_agent_id": { "type": "integer" },
+        "attempt": { "type": "integer", "minimum": 1 },
+        "started_at": { "$ref": "#/$defs/timestamp" }
+      }
+    },
+    "syntheticResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "summary",
+        "failure_kind",
+        "system_generated"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "review",
+            "needs_more_info",
+            "on_hold",
+            "error"
+          ]
+        },
+        "summary": { "type": "string", "minLength": 1 },
+        "failure_kind": {
+          "$ref": "#/$defs/failureKind"
+        },
+        "system_generated": { "const": true }
+      }
+    },
+    "runOutcomeStatus": {
+      "enum": [
+        "running",
+        "completed",
+        "failed"
+      ]
+    },
+    "failureKind": {
+      "enum": [
+        "agent_invalid_result",
+        "parse_error",
+        "dispatcher_error",
+        "runner_timeout",
+        "runner_terminated",
+        "missing_transition",
+        "workspace_write_error",
+        "user_aborted",
+        "unknown_execution_error"
+      ]
+    },
+    "runLogEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "task_id",
+        "assigned_agent_id",
+        "attempt",
+        "started_at",
+        "finished_at",
+        "status",
+        "failure_kind",
+        "task_execution_payload",
+        "raw_stdout",
+        "raw_stderr",
+        "validated_result",
+        "synthetic_result",
+        "transition_target"
+      ],
+      "properties": {
+        "run_id": { "type": "string", "minLength": 1 },
+        "task_id": { "type": "string", "minLength": 1 },
+        "assigned_agent_id": { "type": "integer" },
+        "attempt": { "type": "integer", "minimum": 1 },
+        "started_at": { "$ref": "#/$defs/timestamp" },
+        "finished_at": {
+          "anyOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/timestamp" }
+          ]
+        },
+        "status": {
+          "$ref": "#/$defs/runOutcomeStatus"
+        },
+        "failure_kind": {
+          "anyOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/failureKind" }
+          ]
+        },
+        "task_execution_payload": {
+          "type": "object"
+        },
+        "raw_stdout": {
+          "anyOf": [
+            { "type": "null" },
+            { "type": "string" }
+          ]
+        },
+        "raw_stderr": {
+          "anyOf": [
+            { "type": "null" },
+            { "type": "string" }
+          ]
+        },
+        "validated_result": {
+          "anyOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": true,
+              "required": ["status", "summary"],
+              "properties": {
+                "status": { "type": "string", "minLength": 1 },
+                "summary": { "type": "string", "minLength": 1 }
+              }
+            }
+          ]
+        },
+        "synthetic_result": {
+          "anyOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/syntheticResult" }
+          ]
+        },
+        "transition_target": {
+          "anyOf": [
+            { "type": "null" },
+            { "type": "string", "minLength": 1 }
+          ]
+        },
+        "exit_code": {
+          "anyOf": [
+            { "type": "null" },
+            { "type": "integer" }
+          ]
+        },
+        "signal": {
+          "anyOf": [
+            { "type": "null" },
+            { "type": "integer" }
+          ]
+        },
+        "error": {
+          "anyOf": [
+            { "type": "null" },
+            { "type": "string" }
+          ]
+        }
+      }
+    },
+    "pendingUserAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "task_id",
+        "run_id",
+        "message"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "execution_failure",
+            "review_required",
+            "needs_input",
+            "resume_decision"
+          ]
+        },
+        "task_id": { "type": "string", "minLength": 1 },
+        "run_id": { "type": "string", "minLength": 1 },
+        "message": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

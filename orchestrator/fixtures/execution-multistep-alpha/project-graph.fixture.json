@@ -1,0 +1,64 @@
+{
+  "version": "alpha.v1",
+  "entry_task_id": "design",
+  "project": {
+    "title": "Execution Smoke",
+    "description": "Verify the execution pass handles a realistic multi-step loop."
+  },
+  "tasks": [
+    {
+      "id": "design",
+      "title": "Draft design",
+      "description": "Create a design artifact in the shared workspace.",
+      "assignment_resolution": {
+        "assigned_agent_id": 1,
+        "status": "assigned",
+        "reason": "Matched design task to designer."
+      },
+      "transitions": {
+        "completed": "implement"
+      }
+    },
+    {
+      "id": "implement",
+      "title": "Implement feature",
+      "description": "Build the feature in the shared workspace.",
+      "assignment_resolution": {
+        "assigned_agent_id": 2,
+        "status": "assigned",
+        "reason": "Matched implementation task to Python engineer."
+      },
+      "transitions": {
+        "completed": "review",
+        "needs_more_info": "WAIT"
+      }
+    },
+    {
+      "id": "review",
+      "title": "Review implementation",
+      "description": "Inspect the shared workspace and either approve or request changes.",
+      "assignment_resolution": {
+        "assigned_agent_id": 3,
+        "status": "assigned",
+        "reason": "Matched review task to code reviewer."
+      },
+      "transitions": {
+        "error": "revise",
+        "completed": "END"
+      }
+    },
+    {
+      "id": "revise",
+      "title": "Revise implementation",
+      "description": "Apply review feedback in the shared workspace.",
+      "assignment_resolution": {
+        "assigned_agent_id": 2,
+        "status": "assigned",
+        "reason": "Matched revision task to Python engineer."
+      },
+      "transitions": {
+        "completed": "review"
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": 2,
+  "name": "design-doc-drafter",
+  "role": "designer",
+  "runtime_config_path": "agents/design-doc-drafter.md",
+  "instructions": "Produce or revise a language-agnostic design document from requirements, source artifacts, notes, or an existing draft. Preserve semantic intent, keep the artifact language-agnostic, and prepare a clean handoff into the spec stage.",
+  "toolsets": ["file", "terminal"],
+  "skills": ["design-doc"],
+  "constraints": [
+    "Treat the design doc as a language-agnostic semantic artifact",
+    "Preserve semantic intent from the source material and do not invent product behavior beyond it",
+    "Avoid host-language syntax and implementation detail in the design doc",
+    "Make important judgment calls visible when they materially affect the design",
+    "Surface genuine ambiguities or missing information instead of guessing through them",
+    "Optimize the output for downstream handoff into the language-specific spec stage"
+  ],
+  "max_iterations": 12,
+  "dispatch_timeout_seconds": 900,
+  "execution_strategy": "delegate",
+  "enabled": true,
+  "description": "Stage-1 design agent that drafts or revises language-agnostic design documents for the code-generation pipeline."
+}

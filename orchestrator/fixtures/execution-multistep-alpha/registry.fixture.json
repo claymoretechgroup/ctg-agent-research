@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "name": "designer",
+    "role": "designer",
+    "instructions": "Write design docs.",
+    "constraints": [],
+    "toolsets": ["file"],
+    "skills": ["design-doc"],
+    "enabled": true
+  },
+  {
+    "id": 2,
+    "name": "python-engineer",
+    "role": "engineer",
+    "instructions": "Implement Python tasks.",
+    "constraints": [],
+    "toolsets": ["file", "terminal"],
+    "skills": ["implementation", "tests", "spec"],
+    "enabled": true
+  },
+  {
+    "id": 3,
+    "name": "code-reviewer",
+    "role": "reviewer",
+    "instructions": "Review code critically.",
+    "constraints": [],
+    "toolsets": ["file", "terminal"],
+    "skills": [],
+    "enabled": true
+  }
+]

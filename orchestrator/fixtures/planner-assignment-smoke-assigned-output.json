@@ -1,0 +1,120 @@
+{
+  "version": "1.0",
+  "project_graph": {
+    "version": "1.0",
+    "project": {
+      "title": "Build small billing library",
+      "description": "Design, specify, test, implement, validate, and review a small billing library in a sequential, reviewable workflow."
+    },
+    "tasks": [
+      {
+        "id": "design_generic",
+        "title": "Write language-agnostic design document",
+        "description": "Define the billing library scope, core concepts, public behaviors, calculation rules, error cases, and acceptance criteria in a language-agnostic design document.",
+        "input_artifact_ref": null,
+        "output_artifact_ref": "artifacts/design-generic.md",
+        "transitions": {
+          "completed": "spec_javascript",
+          "failed": "WAIT"
+        },
+        "assignment_resolution": {
+          "assigned_agent_id": 2,
+          "status": "assigned",
+          "reason": "Matched design-doc task to the only enabled designer agent with the design-doc skill.",
+          "resolver": "assignment-pass"
+        }
+      },
+      {
+        "id": "spec_javascript",
+        "title": "Write JavaScript implementation spec",
+        "description": "Translate the language-agnostic design into a JavaScript-specific implementation spec covering module shape, exported API, data structures, edge cases, and testable behavior.",
+        "input_artifact_ref": "artifacts/design-generic.md",
+        "output_artifact_ref": "artifacts/spec-javascript.md",
+        "transitions": {
+          "completed": "write_tests_javascript",
+          "failed": "WAIT"
+        },
+        "assignment_resolution": {
+          "assigned_agent_id": 3,
+          "status": "assigned",
+          "reason": "Matched spec-stage JavaScript work to the enabled JavaScript engineer.",
+          "resolver": "assignment-pass"
+        }
+      },
+      {
+        "id": "write_tests_javascript",
+        "title": "Write JavaScript tests",
+        "description": "Create JavaScript tests from the implementation spec that define expected billing behavior, edge cases, and failure conditions.",
+        "input_artifact_ref": "artifacts/spec-javascript.md",
+        "output_artifact_ref": "artifacts/tests-javascript.patch",
+        "transitions": {
+          "completed": "implement_javascript",
+          "failed": "WAIT"
+        },
+        "assignment_resolution": {
+          "assigned_agent_id": 3,
+          "status": "assigned",
+          "reason": "Matched tests-stage JavaScript work to the enabled JavaScript engineer.",
+          "resolver": "assignment-pass"
+        }
+      },
+      {
+        "id": "implement_javascript",
+        "title": "Implement billing library in JavaScript",
+        "description": "Implement the billing library in JavaScript to satisfy the JavaScript implementation spec and the test suite.",
+        "input_artifact_ref": "artifacts/spec-javascript.md",
+        "output_artifact_ref": "artifacts/implementation-javascript.patch",
+        "transitions": {
+          "completed": "validate_javascript",
+          "failed": "WAIT"
+        },
+        "assignment_resolution": {
+          "assigned_agent_id": 3,
+          "status": "assigned",
+          "reason": "Matched implementation-stage JavaScript work to the enabled JavaScript engineer.",
+          "resolver": "assignment-pass"
+        }
+      },
+      {
+        "id": "validate_javascript",
+        "title": "Validate implementation",
+        "description": "Run the JavaScript test suite and any relevant validation checks to confirm the implementation matches the specification.",
+        "input_artifact_ref": "artifacts/implementation-javascript.patch",
+        "output_artifact_ref": "artifacts/validation-results.json",
+        "transitions": {
+          "completed": "review_result",
+          "failed": "implement_javascript"
+        },
+        "assignment_resolution": {
+          "assigned_agent_id": 3,
+          "status": "assigned",
+          "reason": "Matched implementation-stage JavaScript work to the enabled JavaScript engineer.",
+          "resolver": "assignment-pass"
+        }
+      },
+      {
+        "id": "review_result",
+        "title": "Review implementation result",
+        "description": "Review the design, specification, tests, implementation, and validation outcome for correctness, completeness, and quality.",
+        "input_artifact_ref": "artifacts/validation-results.json",
+        "output_artifact_ref": "artifacts/review.md",
+        "transitions": {
+          "approved": "END",
+          "changes_requested": "implement_javascript",
+          "failed": "WAIT"
+        },
+        "assignment_resolution": {
+          "assigned_agent_id": 6,
+          "status": "assigned",
+          "reason": "Matched final review task to the enabled reviewer agent for adversarial post-implementation inspection.",
+          "resolver": "assignment-pass"
+        }
+      }
+    ]
+  },
+  "summary": {
+    "assigned_tasks": 6,
+    "unassigned_tasks": 0,
+    "conflicted_tasks": 0
+  }
+}
