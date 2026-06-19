@@ -1,0 +1,6 @@
+// Public exports for the okf-memory module.
+
+export { default as OkfMemoryValidator, MEMORY_PROFILE } from './OkfMemoryValidator.js';
+export { default as MemoryGate } from './MemoryGate.js';
+export { loadBundle } from './loadBundle.js';
+export { parseDocument, parseFrontmatter } from './frontmatter.js';
