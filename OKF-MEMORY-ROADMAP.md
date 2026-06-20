@@ -29,6 +29,13 @@ frontmatter gives metadata filters (`type`, `tags`, `result_kind`,
 `derived_from`) and cross-links give graph expansion, so retrieval can be
 **hybrid** (semantic + structured + graph), which beats blob-similarity.
 
+The runtime is **self-applicable**: improving the context (curation) and
+tuning the transforms (optimization) are themselves processes it can run,
+given the right agents. "Learning" is therefore not a separate capability —
+it is the runtime pointed at itself, with all variability confined to
+gated, auditable meta-runs. Work runs stay deterministic; the system gets
+better by accumulating inspectable context, not by drifting behavior.
+
 ## Authoritative design (source of truth — read these, don't duplicate)
 
 - `okf-memory/docs/OKF-MEMORY-PROFILE.md` — what a context artifact is
@@ -59,6 +66,15 @@ frontmatter gives metadata filters (`type`, `tags`, `result_kind`,
    byte-for-byte identical to today.
 8. **Produce only for `result_kind: context`.** Outcome results never enter
    the OKF store.
+9. **Learning is context, not behavior.** The system improves only by
+   accumulating *inspectable* OKF context, never by adapting transform
+   behavior at runtime. Work runs are deterministic and repeatable; better
+   context — not changed behavior — is the source of improvement.
+10. **Meta-processes are processes.** Context curation and definition tuning
+    are automated as ordinary process graphs + agents on this same runtime,
+    not separate subsystems. Their variability (LLM judgment) is quarantined
+    to discrete, **gated** meta-runs that emit *frozen* artifacts (curated
+    context, new agent definitions); live work runs never adapt mid-flight.
 
 ## Status
 
@@ -126,12 +142,21 @@ and no structured result. These are prerequisites for write/gate.
       *Done when:* malformed context is blocked deterministically and the run
       reroutes. *Invariant:* 6.
 
-### Phase 5 — memory policy (open research, not yet designed)
+### Phase 5 — memory policy as a curation process (in-model, design pending)
 
-- [ ] Write-back rules, supersession/eviction, dedup-before-create, scoping
-      (what each task sees). Partly deterministic (DUP001/ORPH001 already);
-      the judgment parts route to Tier-2.
-      *Blocked on:* a design pass — do not implement ahead of it.
+Memory policy is **not a separate subsystem** — it is a **curation process**
+the runtime runs on itself: a project graph + curation agents that operate
+on the OKF store as their work artifacts (the store is the subject — same
+level-relativity as any process; the invariant holds because the
+orchestration layer still mediates all store access).
+
+- [ ] Define the curation process: dedup-before-create, supersession,
+      eviction, orphan pruning, scoping (what each task sees). Compose
+      deterministic tools (`DUP001`/`ORPH001` already exist) with curator
+      agents; gate and approve like any run; judgment parts route to Tier-2.
+      *Status:* in-model (a process to define), not greenfield. Needs a
+      design pass for the process graph; do not run unattended before it is
+      gated.
 
 ## Deferred (explicitly out of scope for now)
 
