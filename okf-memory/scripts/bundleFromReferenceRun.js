@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 
 import { loadBundle } from '../src/loadBundle.js';
 import OkfMemoryValidator from '../src/OkfMemoryValidator.js';
+import { renderConcept } from '../src/render.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const RUN_DIR = process.argv[2]
@@ -32,24 +33,6 @@ const stamp = (hours) => new Date(BASE + hours * 3600_000).toISOString();
 // :: STRING -> STRING
 // First non-empty line of a summary, trimmed for use as a description.
 const oneLine = (text) => String(text).split('\n').map((s) => s.trim()).find((s) => s !== '') ?? '';
-
-// :: (OBJECT) -> STRING
-// Renders a concept record into an OKF markdown document.
-function renderConcept({ frontmatter, body }) {
-    const lines = ['---'];
-    for (const [key, value] of Object.entries(frontmatter)) {
-        if (value === undefined || value === null) {
-            continue;
-        }
-        if (Array.isArray(value)) {
-            lines.push(`${key}: [${value.join(', ')}]`);
-        } else {
-            lines.push(`${key}: ${value}`);
-        }
-    }
-    lines.push('---', '', body.trimEnd(), '');
-    return lines.join('\n');
-}
 
 async function main() {
     const graph = JSON.parse(await readFile(`${RUN_DIR}/assigned-graph.json`, 'utf8'));

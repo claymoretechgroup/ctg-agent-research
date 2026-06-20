@@ -72,9 +72,11 @@ okf-memory/
 ├── src/
 │   ├── frontmatter.js          # minimal YAML-frontmatter parser (zero deps)
 │   ├── loadBundle.js           # read a bundle directory into concept records
+│   ├── render.js               # render a concept (frontmatter + body) to markdown
+│   ├── produce.js              # write a single concept into a bundle (live producer)
 │   ├── OkfMemoryValidator.js   # the Tier-1 validator
 │   ├── MemoryGate.js           # gate wrapper: validate then map failure to a transition key
-│   ├── cli.js                  # `okf-memory validate <dir>` — subprocess seam for any loop
+│   ├── cli.js                  # `validate` and `produce` — subprocess seam for any loop
 │   └── index.js                # public exports
 ├── scripts/
 │   └── bundleFromReferenceRun.js  # OKF producer: a captured run -> a conformant bundle
@@ -110,10 +112,29 @@ const { status, gated, report } = await MemoryGate.init().gate({
 // `status` is overridden to the failure key if the bundle is invalid.
 ```
 
+Produce a concept into a bundle (the live producer; see `docs/GATE.md`):
+
+```js
+import { produceConcept } from './src/index.js';
+
+await produceConcept('./bundles/run-123', {
+    conceptId: 'designs/api.generic',
+    type: 'Design Doc',
+    derivedFrom: ['briefs/api'],
+    description: taskSummary,
+    timestamp: isoNow,
+    body: taskSummary,            // or bodyFile: '/abs/path/to/artifact.md'
+});
+```
+
 From a shell or another language (the subprocess seam):
 
 ```
 node src/cli.js validate ./bundles/ctg-api-client      # exit 0 = conformant, 1 = errors
+node src/cli.js produce ./bundles/run-123 spec.json     # write one concept (or '-' for stdin)
 npm run build:reference-bundle                          # regenerate the sample bundle
 npm test
 ```
+
+In the orchestrator, `execution_pass.py --memory-bundle DIR` runs the live
+loop: produce each task's concept into `DIR`, then gate that own output.

@@ -78,6 +78,55 @@ status = proposed_status if gate_passed else "needs_more_info"
 The CLI's exit code *is* the gate decision; `--json` carries the full
 report for logging into runtime state.
 
+## Live mode: producing the run's own memory
+
+Gating an existing bundle proves the mechanism, but the point is to gate a
+run's **own** output. The live producer closes that loop: after each task
+runs, it synthesizes an OKF concept for that task into the run bundle, then
+the gate validates the bundle that now includes it.
+
+A task opts in by carrying an `okf` block in the project graph (an ordinary
+extension the execution loop ignores except via the producer):
+
+```json
+{
+  "id": "write_design",
+  "transitions": { "completed": "review", "needs_more_info": "WAIT" },
+  "okf": {
+    "concept_id": "designs/api.generic",
+    "type": "Design Doc",
+    "derived_from": ["briefs/api"],
+    "body_from": "ctg-api-client.design.md"
+  }
+}
+```
+
+The producer maps that block plus the live run result into a concept:
+`description` comes from the task's real summary, `body` from the named
+workspace file (`body_from`) or the summary, `timestamp` from a monotonic
+clock so provenance freshness holds, and `verdict` (for `Review` types)
+defaults to the task's status — reusing the transition vocabulary.
+
+Order in the loop is **produce → gate → transition**, so a task that writes
+broken provenance into its own concept is caught before it can advance. The
+producer fails open (a producing error is recorded, never crashes the run);
+tasks without an `okf` block produce nothing.
+
+```
+node src/cli.js produce <bundleDir> <specJsonPath | ->   # one concept
+```
+
+In Python, `memory_producer.py` builds the spec and shells out to that CLI;
+`execution_pass.py --memory-bundle DIR` wires producer + gate over the same
+DIR (vs `--memory-gate-bundle DIR` for gate-only against an existing bundle).
+
+### Remaining gap
+
+The producer is driven by per-task `okf` mappings and `body_from` files. A
+fully general producer (derive provenance from the graph's artifact edges,
+handle patch-style outputs) is still open — this is the first cut that makes
+a run validate its own output live.
+
 ## Observability
 
 Whatever path is used, the `report` (its `errors`, `warnings`, and

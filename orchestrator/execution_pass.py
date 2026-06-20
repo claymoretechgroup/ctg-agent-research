@@ -50,6 +50,11 @@ PersistRuntimeState = Optional[Callable[[Dict[str, Any]], None]]
 # in okf-memory for the contract.
 MemoryGate = Optional[Callable[[Dict[str, Any]], Dict[str, Any]]]
 
+# A memory producer receives the same context and synthesizes the task's OKF
+# concept(s) into the run's bundle. It runs before the gate so the gate sees
+# the just-produced output. Returns nothing. See orchestrator/memory_producer.py.
+MemoryProducer = Optional[Callable[[Dict[str, Any]], None]]
+
 
 def load_json(path: str) -> Any:
     return json.loads(Path(path).read_text())
@@ -632,6 +637,7 @@ def run_execution_pass(
     *,
     max_steps: int = 100,
     persist_callback: PersistRuntimeState = None,
+    memory_producer: MemoryProducer = None,
     memory_gate: MemoryGate = None,
 ) -> Dict[str, Any]:
     task_index = build_task_index(project_graph)
@@ -731,19 +737,30 @@ def run_execution_pass(
                 "final_task_id": current_task["id"],
             }
 
+        memory_context = {
+            "task": current_task,
+            "task_id": current_task["id"],
+            "proposed_status": result["status"],
+            "summary": result["summary"],
+            "allowed_statuses": allowed_statuses,
+            "workspace_path": state["workspace_path"],
+            "run_id": log_entry["run_id"],
+        }
+
+        # Memory producer: synthesize this task's OKF concept(s) into the run
+        # bundle before the gate runs, so the gate validates the run's own
+        # output. A producer failure fails open and is recorded.
+        if memory_producer is not None:
+            try:
+                memory_producer(memory_context)
+            except Exception as produce_exc:  # producing must never crash a run
+                log_entry["memory_produce"] = {"error": str(produce_exc)}
+
         # Memory gate: deterministically check what this task wrote before its
         # transition fires. A clean pass leaves no trace (exact parity); only
         # an override or a gate error is recorded on the run log.
         if memory_gate is not None:
-            gate_context = {
-                "task": current_task,
-                "task_id": current_task["id"],
-                "proposed_status": result["status"],
-                "summary": result["summary"],
-                "allowed_statuses": allowed_statuses,
-                "workspace_path": state["workspace_path"],
-                "run_id": log_entry["run_id"],
-            }
+            gate_context = memory_context
             try:
                 gate_decision = memory_gate(gate_context)
             except Exception as gate_exc:  # a broken gate must never crash a run (fail-open)
@@ -870,7 +887,12 @@ def main() -> int:
     parser.add_argument(
         "--memory-gate-bundle",
         dest="memory_gate_bundle",
-        help="Validate this OKF bundle directory as a gate before each 'completed' transition fires.",
+        help="Gate-only: validate this existing OKF bundle directory before each 'completed' transition fires.",
+    )
+    parser.add_argument(
+        "--memory-bundle",
+        dest="memory_bundle",
+        help="Live mode: produce each task's OKF concept into this directory, then gate it (the run's own output).",
     )
     parser.add_argument(
         "--memory-gate-cli",
@@ -892,13 +914,20 @@ def main() -> int:
     def persist_callback(state: Dict[str, Any]) -> None:
         runtime_state_file.write_text(json.dumps(state, indent=2) + "\n")
 
+    memory_producer = None
     memory_gate = None
-    if args.memory_gate_bundle:
+    # Live mode produces into a bundle and gates that same dir (the run's own
+    # output); gate-only mode validates a pre-existing bundle.
+    gate_bundle = args.memory_bundle or args.memory_gate_bundle
+    if args.memory_bundle:
+        from memory_producer import make_node_cli_memory_producer
+
+        memory_producer = make_node_cli_memory_producer(bundle_dir=args.memory_bundle)
+    if gate_bundle:
         from memory_gate import DEFAULT_CLI_PATH, make_node_cli_memory_gate
 
-        bundle_dir = args.memory_gate_bundle
         memory_gate = make_node_cli_memory_gate(
-            bundle_path_for=lambda _context, _bundle=bundle_dir: _bundle,
+            bundle_path_for=lambda _context, _bundle=gate_bundle: _bundle,
             cli_path=args.memory_gate_cli or DEFAULT_CLI_PATH,
         )
 
@@ -908,6 +937,7 @@ def main() -> int:
         runtime_state=load_json(args.runtime_state_path),
         dispatcher=dispatcher,
         persist_callback=persist_callback,
+        memory_producer=memory_producer,
         memory_gate=memory_gate,
     )
 
