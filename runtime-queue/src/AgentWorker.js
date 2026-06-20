@@ -63,10 +63,12 @@ export default class AgentWorker {
         if (typeof onMessage !== 'function') throw new Error('AgentWorker.execute requires an onMessage callback');
 
         Promise.resolve()
-            .then(() => {
+            .then(async () => {
                 const task = message.payload;
                 const payload = this._getRunnerPayload({ task, project });
-                const prompt = this._getPrompt({
+                // Awaited so onPrompt may be async (e.g. retrieving memory).
+                // A synchronous onPrompt returning a string still works unchanged.
+                const prompt = await this._getPrompt({
                     payload,
                     message,
                     project,
