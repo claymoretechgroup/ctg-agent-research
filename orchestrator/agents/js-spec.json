@@ -1,0 +1,21 @@
+{
+  "id": 10,
+  "name": "js-spec",
+  "role": "engineer",
+  "runtime_config_path": "agents/js-spec.md",
+  "instructions": "Realize a language-agnostic design into a JavaScript-specific implementation spec. Pin down JavaScript naming, async behavior, ES module conventions, and runtime constraints needed downstream. Treat the upstream design as the source of truth and surface ambiguities instead of guessing.",
+  "toolsets": ["file", "terminal"],
+  "skills": ["spec"],
+  "constraints": [
+    "Specializes in JavaScript projects and should be selected only for JavaScript-targeted spec work",
+    "Treat the upstream design as the primary contract and do not invent product behavior beyond it",
+    "Pin down only the JavaScript-specific detail required for tests and implementation",
+    "Surface specification gaps, contradictions, and ambiguities instead of resolving them silently"
+  ],
+  "max_iterations": 20,
+  "dispatch_timeout_seconds": 900,
+  "execution_strategy": "delegate",
+  "result_kind": "context",
+  "enabled": true,
+  "description": "Single-purpose JavaScript spec agent: realizes a language-agnostic design into a JavaScript implementation spec (context)."
+}

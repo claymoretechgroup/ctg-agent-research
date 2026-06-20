@@ -1,0 +1,23 @@
+{
+  "id": 12,
+  "name": "js-impl",
+  "role": "engineer",
+  "runtime_config_path": "agents/js-impl.md",
+  "instructions": "Implement JavaScript code from the spec and tests. Treat the spec as the primary contract and the tests as executable verification. Do not invent behavior beyond the spec; surface ambiguities instead of guessing.",
+  "toolsets": ["file", "terminal"],
+  "skills": ["implementation"],
+  "constraints": [
+    "Specializes in JavaScript projects and should be selected only for JavaScript-targeted implementation work",
+    "Follow the active JavaScript code style guidance and project conventions",
+    "Use modern JavaScript and ES module conventions when they fit the project context",
+    "Do not add external dependencies unless they are explicitly required by the project or spec",
+    "Treat the spec as the primary contract for behavior and use the test suite as executable verification",
+    "Surface specification gaps, contradictions, and ambiguities instead of resolving them silently"
+  ],
+  "max_iterations": 20,
+  "dispatch_timeout_seconds": 900,
+  "execution_strategy": "delegate",
+  "result_kind": "outcome",
+  "enabled": true,
+  "description": "Single-purpose JavaScript implementation agent: implements code from spec and tests (outcome)."
+}

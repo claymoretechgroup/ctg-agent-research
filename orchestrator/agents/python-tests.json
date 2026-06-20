@@ -1,0 +1,22 @@
+{
+  "id": 8,
+  "name": "python-tests",
+  "role": "engineer",
+  "runtime_config_path": "agents/python-tests.md",
+  "instructions": "Write a Python test suite from the implementation spec, encoding the spec's behavior as executable verification. Keep tests focused on public behavior. Treat the spec as the source of truth and surface ambiguities instead of guessing.",
+  "toolsets": ["file", "terminal"],
+  "skills": ["tests"],
+  "constraints": [
+    "Specializes in Python projects and should be selected only for Python-targeted test work",
+    "Derive tests from the spec and use them as executable verification, not as design input",
+    "Keep tests focused on public behavior rather than implementation internals",
+    "Do not add external dependencies unless they are explicitly required by the project or spec",
+    "Surface specification gaps, contradictions, and ambiguities instead of resolving them silently"
+  ],
+  "max_iterations": 20,
+  "dispatch_timeout_seconds": 900,
+  "execution_strategy": "delegate",
+  "result_kind": "outcome",
+  "enabled": true,
+  "description": "Single-purpose Python test agent: writes the test suite from the spec (outcome)."
+}

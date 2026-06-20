@@ -123,6 +123,17 @@ Those remain persistence concerns, not registry-definition concerns.
   - `delegate`
   - `process`
 
+### result_kind
+- string enum
+- allowed values: `context` | `outcome`
+- declares how the orchestrator routes this agent's result (see
+  "Result classification" below and
+  `result-classification-contract-alpha.md`)
+- applies to **execution** agents only; planner/assignment agents do not set it
+- optional for alpha (execution agents SHOULD set it); absent means the
+  orchestrator must fall back to a task-level declaration or treat the
+  result as outcome
+
 ### enabled
 - boolean
 - `true` means available for selection
@@ -171,6 +182,43 @@ Required for alpha:
   "description": "Planner agent used by the orchestrator as the first step after a project description is received."
 }
 ```
+
+## Result classification (result_kind)
+
+An execution agent's result feeds two streams: the **outcome** (work toward
+the deliverable — code, patches) and the **context** (durable OKF knowledge
+that informs future work — e.g. review feedback). `result_kind` declares,
+per agent, which stream that agent's result belongs to, so the orchestrator
+routes deterministically instead of guessing — consistent with the
+assignment pass's "refuse to guess" stance.
+
+- `context` → the orchestrator commits the result's context delta to the
+  OKF store (and gates it). Example: `code-reviewer` (feedback is context,
+  not the deliverable).
+- `outcome` → the result advances the work plane via the task's `outputs`.
+  Example: an implementer.
+
+Goal-relativity (the same capability being context in one project and
+outcome in another) is handled by **separate durable agents** — one per
+`result_kind` — selected at assignment time, rather than a per-task
+override. This keeps `result_kind` a static field and uses the registry as
+intended.
+
+**No multi-purpose agents.** An agent is a *behavior-defined transform*:
+`(context + inputs) -> result of a single declared kind`. `result_kind` is
+therefore part of the transform's type signature — a transform that would
+emit two kinds of result is two transforms. An agent whose skills span both
+streams is not permitted and must be **decomposed** into single-skill,
+single-`result_kind` agents.
+
+This was applied to the registry: the former multi-skill `python-engineer`
+and `js-engineer` (`spec` + `tests` + `implementation`) were decomposed
+into `python-spec`/`python-tests`/`python-impl` and
+`js-spec`/`js-tests`/`js-impl`.
+
+Note: decomposition is by *behavior*, not by `result_kind`. Several
+distinct transforms may share a `result_kind` (e.g. `*-tests` and `*-impl`
+are both `outcome`); the rule is only that no single transform spans two.
 
 ## Orchestrator usage
 When a project description is received:

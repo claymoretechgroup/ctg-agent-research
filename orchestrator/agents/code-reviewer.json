@@ -18,6 +18,7 @@
   "max_iterations": 12,
   "dispatch_timeout_seconds": 900,
   "execution_strategy": "delegate",
+  "result_kind": "context",
   "enabled": true,
   "description": "Independent reviewer for final adversarial inspection of implementation artifacts after test-clean delivery in the alpha pipeline."
 }

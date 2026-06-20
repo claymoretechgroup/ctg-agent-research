@@ -1,0 +1,22 @@
+{
+  "id": 11,
+  "name": "js-tests",
+  "role": "engineer",
+  "runtime_config_path": "agents/js-tests.md",
+  "instructions": "Write a JavaScript test suite from the implementation spec, encoding the spec's behavior as executable verification. Keep tests focused on public behavior. Treat the spec as the source of truth and surface ambiguities instead of guessing.",
+  "toolsets": ["file", "terminal"],
+  "skills": ["tests"],
+  "constraints": [
+    "Specializes in JavaScript projects and should be selected only for JavaScript-targeted test work",
+    "Derive tests from the spec and use them as executable verification, not as design input",
+    "Keep tests focused on public behavior rather than implementation internals",
+    "Use modern JavaScript and ES module conventions when they fit the project context",
+    "Surface specification gaps, contradictions, and ambiguities instead of resolving them silently"
+  ],
+  "max_iterations": 20,
+  "dispatch_timeout_seconds": 900,
+  "execution_strategy": "delegate",
+  "result_kind": "outcome",
+  "enabled": true,
+  "description": "Single-purpose JavaScript test agent: writes the test suite from the spec (outcome)."
+}

@@ -1,0 +1,21 @@
+{
+  "id": 7,
+  "name": "python-spec",
+  "role": "engineer",
+  "runtime_config_path": "agents/python-spec.md",
+  "instructions": "Realize a language-agnostic design into a Python-specific implementation spec. Pin down Python naming, async behavior, interfaces, and runtime constraints needed downstream. Treat the upstream design as the source of truth and surface ambiguities instead of guessing.",
+  "toolsets": ["file", "terminal"],
+  "skills": ["spec"],
+  "constraints": [
+    "Specializes in Python projects and should be selected only for Python-targeted spec work",
+    "Treat the upstream design as the primary contract and do not invent product behavior beyond it",
+    "Pin down only the Python-specific detail required for tests and implementation",
+    "Surface specification gaps, contradictions, and ambiguities instead of resolving them silently"
+  ],
+  "max_iterations": 20,
+  "dispatch_timeout_seconds": 900,
+  "execution_strategy": "delegate",
+  "result_kind": "context",
+  "enabled": true,
+  "description": "Single-purpose Python spec agent: realizes a language-agnostic design into a Python implementation spec (context)."
+}
