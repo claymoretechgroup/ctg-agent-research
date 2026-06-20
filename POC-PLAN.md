@@ -55,6 +55,33 @@ Two validation tiers (see §6): the **loop** is proven deterministically with
 mock runners (criteria 1–5, 7); **efficacy** (criterion 6) is demonstrated
 with real coding agents judged by the existing tests.
 
+## 1a. What the PoC claims (and defers) — the bars
+
+This PoC clears two bars and defers a third. Keeping them separate prevents
+over-reading an operational success as a thesis win.
+
+- **Bar 1 — the process is operational** (primary). The loop runs end-to-end
+  on the queue, mirrors CTG Stages 1–4 with conditional gates, and produces a
+  regenerated implementation that **passes the existing `ctg-js-test` tests**.
+  Validates the *machinery* — not yet that memory helps. (Criteria 1–7.)
+- **Bar 1.5 — feedback context is load-bearing** (in-scope ablation). Feedback
+  is the one context class generated *at runtime* (by the review gates), so it
+  is genuinely testable here even though design/spec are pre-specified. Ablate
+  the revise step's access to retrieved review feedback — *with* it vs
+  *without* it — and measure whether a **review-found** issue (the kind tests
+  miss, e.g. the reference run's `maxResponseBytes` safety finding) gets fixed.
+  This is the first real evidence that OKF context earns its place, on the
+  context class that matters most.
+- **Bar 2 — OKF earns its place broadly** (deferred). Cross-run accumulation
+  and reuse, on a use case chosen to *stress* memory (ambiguity, long
+  dependency chains, multi-project context). Needs a different target — not
+  this PoC.
+
+Honest boundary: a passing `ctg-js-test` proves **Bar 1** (the process works).
+Only **Bar 1.5** begins to show OKF *helps*, and only for within-run feedback.
+`ctg-js-test` is well-specified, so design/spec context is weakly exercised —
+feedback context is where the value shows up here.
+
 ## 2. The process — CTG Stages 1–4 over `ctg-js-test`
 
 Design doc is the **given seed**; the pipeline regenerates the rest.
@@ -139,8 +166,8 @@ Define the Stage 2–4 project graph (with review gates + transitions + `okf` bl
 **DoD:** the graph runs the full chain with correct `result_kind`s and conditional gates. **Anchor:** artifact-types; result-classification contract; `ctg-spec-ops`.
 
 ### WI-9 — Two-tier validation *(new)*
-(a) **Deterministic loop proof** — mock runners with canned structured results; assert criteria 1–5, 7 (incl. parity and gate-reroute). (b) **Efficacy run** — real coding agents; assert criterion 6 (passes existing tests).
-**DoD:** tier (a) green deterministically; tier (b) produces a real, test-passing implementation. **Anchor:** §1, §6.
+(a) **Deterministic loop proof** — mock runners with canned structured results; assert criteria 1–5, 7 (incl. parity and gate-reroute). (b) **Efficacy run** — real coding agents; assert criterion 6 (passes existing tests). (c) **Feedback ablation (Bar 1.5)** — run the revise step *with* vs *without* the retrieved review feedback on a review-found issue (seed a `maxResponseBytes`-style finding that the tests do not catch); measure whether the issue gets fixed.
+**DoD:** (a) green deterministically; (b) produces a real, test-passing implementation; (c) the issue is fixed with feedback and not without — first evidence for Bar 1.5. **Anchor:** §1, §1a, §6.
 
 ### WI-10 — Scale-up *(sequencing, not new capability)*
 Bring the harness up on **one component** end-to-end first (e.g. `CTGTestError`), then run all 8 classes.
@@ -187,7 +214,9 @@ Bring the harness up on **one component** end-to-end first (e.g. `CTGTestError`)
 
 CTG Stage 5 (Docs) and Stage 6 (Ship); the curation meta-process (Phase 5);
 optimization; hybrid RAG retrieval; cross-run persistence; multi-agent
-parallelism. (Conditional routing is **in** scope — WI-5.)
+parallelism; **broad OKF-value evaluation (Bar 2 — cross-run accumulation /
+reuse on a memory-stressing use case)**. (Conditional routing and the
+within-run feedback ablation (Bar 1.5) are **in** scope — WI-5, WI-9c.)
 
 ## 10. Sequence
 
