@@ -43,6 +43,13 @@ class DispatcherFailure(ExecutionPassError):
 
 PersistRuntimeState = Optional[Callable[[Dict[str, Any]], None]]
 
+# A memory gate receives a context dict and returns a decision dict. A
+# returned "status" overrides the task's reported status before its
+# transition fires; status=None (or no key) means "pass through unchanged".
+# See orchestrator/memory_gate.py for the reference adapter and docs/GATE.md
+# in okf-memory for the contract.
+MemoryGate = Optional[Callable[[Dict[str, Any]], Dict[str, Any]]]
+
 
 def load_json(path: str) -> Any:
     return json.loads(Path(path).read_text())
@@ -625,6 +632,7 @@ def run_execution_pass(
     *,
     max_steps: int = 100,
     persist_callback: PersistRuntimeState = None,
+    memory_gate: MemoryGate = None,
 ) -> Dict[str, Any]:
     task_index = build_task_index(project_graph)
     registry_index = build_registry_index(registry)
@@ -722,6 +730,34 @@ def run_execution_pass(
                 "stop_reason": "invalid_result",
                 "final_task_id": current_task["id"],
             }
+
+        # Memory gate: deterministically check what this task wrote before its
+        # transition fires. A clean pass leaves no trace (exact parity); only
+        # an override or a gate error is recorded on the run log.
+        if memory_gate is not None:
+            gate_context = {
+                "task": current_task,
+                "task_id": current_task["id"],
+                "proposed_status": result["status"],
+                "summary": result["summary"],
+                "allowed_statuses": allowed_statuses,
+                "workspace_path": state["workspace_path"],
+                "run_id": log_entry["run_id"],
+            }
+            try:
+                gate_decision = memory_gate(gate_context)
+            except Exception as gate_exc:  # a broken gate must never crash a run (fail-open)
+                log_entry["memory_gate"] = {"status": None, "gated": False, "error": str(gate_exc)}
+            else:
+                override_status = gate_decision.get("status") if isinstance(gate_decision, dict) else None
+                if override_status and override_status != result["status"]:
+                    gated_summary = result["summary"]
+                    reason = gate_decision.get("reason")
+                    if reason:
+                        gated_summary = f"{gated_summary} [memory gate: {reason}]"
+                    result = {"status": override_status, "summary": gated_summary}
+                    log_entry["validated_result"] = result
+                    log_entry["memory_gate"] = gate_decision
 
         prior_status = latest_task_status(state["history"], current_task["id"])
         history_entry = {
@@ -831,6 +867,17 @@ def main() -> int:
     parser.add_argument("--dispatcher", choices=["fixture", "hermes"], default="fixture")
     parser.add_argument("--hermes-command", default="hermes")
     parser.add_argument("--output", dest="output_path")
+    parser.add_argument(
+        "--memory-gate-bundle",
+        dest="memory_gate_bundle",
+        help="Validate this OKF bundle directory as a gate before each 'completed' transition fires.",
+    )
+    parser.add_argument(
+        "--memory-gate-cli",
+        dest="memory_gate_cli",
+        default=None,
+        help="Path to the okf-memory validate CLI (defaults to ../okf-memory/src/cli.js).",
+    )
     args = parser.parse_args()
 
     if args.dispatcher == "fixture":
@@ -845,12 +892,23 @@ def main() -> int:
     def persist_callback(state: Dict[str, Any]) -> None:
         runtime_state_file.write_text(json.dumps(state, indent=2) + "\n")
 
+    memory_gate = None
+    if args.memory_gate_bundle:
+        from memory_gate import DEFAULT_CLI_PATH, make_node_cli_memory_gate
+
+        bundle_dir = args.memory_gate_bundle
+        memory_gate = make_node_cli_memory_gate(
+            bundle_path_for=lambda _context, _bundle=bundle_dir: _bundle,
+            cli_path=args.memory_gate_cli or DEFAULT_CLI_PATH,
+        )
+
     result = run_execution_pass(
         project_graph=load_json(args.project_graph_path),
         registry=load_json(args.registry_path),
         runtime_state=load_json(args.runtime_state_path),
         dispatcher=dispatcher,
         persist_callback=persist_callback,
+        memory_gate=memory_gate,
     )
 
     payload = json.dumps(result, indent=2) + "\n"
