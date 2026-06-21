@@ -59,18 +59,23 @@ task carries an **attempt** counter, and the convention includes it
 - context concepts **version** across revisions instead of overwriting, and
 - the feedback → revise lineage survives (which Bar 1.5 of the PoC measures).
 
-## Provenance is derived, not declared
+## Provenance is recorded, not declared — and exact
 
-Dropping explicit refs must not lose lineage. The orchestrator **computes**
-provenance from the graph + convention and stamps it onto each context
-concept:
+Dropping explicit refs does not lose lineage; it makes lineage a **recorded
+fact** rather than a hand-wired one. The orchestrator stamps each context
+concept at production time:
 
-- `produced_by` = the task id; `run_id` = the run; attempt = re-entry counter.
-- `derived_from` = the upstream tasks this task's stage depends on (from the
-  task's position in the graph), resolved to their concept ids.
+- `produced_by` = the task id; `run_id` = the run; `attempt` = the re-entry
+  counter — taken directly from the running task.
+- `derived_from` = the context concepts the orchestrator **actually retrieved
+  and injected** into this task's prompt — recorded at retrieval time, since
+  the orchestrator owns retrieval. This is what genuinely informed the output,
+  not what the graph assumed would.
 
-Provenance moves from *hand-declared* to *auto-derived* — still present,
-still auditable, just not manually wired.
+So provenance is **exact and deterministic** — observed and recorded per
+task/agent/run, not inferred from graph position and not manually declared.
+(Free agent reads of the *workspace* are not lineage — that is the mutable
+working tree, not the context store.)
 
 ## Determinism note
 
