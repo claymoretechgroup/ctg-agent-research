@@ -16,7 +16,6 @@
   "max_iterations": 20,
   "dispatch_timeout_seconds": 900,
   "execution_strategy": "delegate",
-  "result_kind": "outcome",
   "enabled": true,
-  "description": "Single-purpose Python test agent: writes the test suite from the spec (outcome)."
+  "description": "Single-purpose Python test agent: writes the test suite from the spec."
 }

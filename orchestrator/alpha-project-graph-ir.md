@@ -47,6 +47,10 @@ Minimal task shape:
 - title
 - description
 - proposed_assigned_agent_id
+- result_kind (`context` | `outcome`) — how this task's result is routed
+  (context → OKF store; outcome → work plane). A task property, not an agent
+  property, because routing is goal-relative. See
+  `result-classification-contract-alpha.md`.
 - input_artifact_ref
 - output_artifact_ref
 - transitions
@@ -120,6 +124,7 @@ Persistence later:
       "title": "string",
       "description": "string",
       "proposed_assigned_agent_id": 1,
+      "result_kind": "context",
       "input_artifact_ref": null,
       "output_artifact_ref": "artifact:x",
       "transitions": {

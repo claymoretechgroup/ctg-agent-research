@@ -55,8 +55,9 @@ better by accumulating inspectable context, not by drifting behavior.
    orchestration layer reads/writes the OKF store. Agents never touch it.
 3. **All OKF format logic stays in `okf-memory/` (Node)** and is imported by
    the runtime. No reimplementation, no subprocess inside the Node runtime.
-4. **`result_kind` is declared, never inferred. No multi-purpose agents** —
-   an agent is a single behavior-defined transform.
+4. **`result_kind` is declared on the task, never inferred. No multi-behavior
+   agents** — an agent is a single behavior-defined transform; routing
+   (`result_kind`) lives on the task, not the agent (it is goal-relative).
 5. **Two planes stay separate.** Outcome (the artifact) flows via task
    `outputs`; context (knowledge about artifacts) flows to the OKF store.
    They meet only at routing keys, never by merging graphs.

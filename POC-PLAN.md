@@ -38,8 +38,8 @@ and the CTG pipeline in `ctg-spec-ops/`.
 1. Runs **end-to-end on `runtime-queue/`** (not the orchestrator).
 2. Mirrors CTG **Stages 1–4** with **conditional** review gates (pass →
    advance; findings → revise the prior stage).
-3. Each task resolves to a **typed-transform agent** with a declared
-   `result_kind` (no multi-purpose agents).
+3. Each **task** declares its `result_kind` and resolves to a single-behavior
+   agent (agents carry behavior only; routing lives on the task).
 4. **Cross-stage context**: a downstream stage (e.g. `implement`) reads
    context produced upstream (spec + earlier review feedback) via retrieval —
    verifiably present in its prompt.
@@ -86,7 +86,7 @@ feedback context is where the value shows up here.
 
 Design doc is the **given seed**; the pipeline regenerates the rest.
 
-| Stage | Agent (`result_kind`) | Reads (incl. retrieved context) | Writes |
+| Stage | Agent · task `result_kind` | Reads (incl. retrieved context) | Writes |
 |-------|----------------------|--------------------------------|--------|
 | 1 Design | *(given:* `poc/ctg-js-test.design-doc.md`*)* | — | seed |
 | 2 Spec | `js-spec` (context) | design | spec (context concept) |
@@ -124,18 +124,18 @@ All OKF logic imported from `okf-memory/` (native Node, no subprocess).
 
 | Concern | Component | Change |
 |---------|-----------|--------|
-| Agent definitions | `runtime-queue/src/AgentRegistry.js` *(new)* | load/resolve agent JSON (registry schema, incl. `result_kind`) |
-| Task→agent + okf mapping | `runtime-queue/src/AgentProject.js` | tasks carry `agentId`, `okf`, and transitions |
-| Prompt + retrieval | `AgentWorker.js` + `memoryPrompt.js` | expose agent/`result_kind`; retrieval already wired |
+| Agent definitions | `runtime-queue/src/AgentRegistry.js` *(new)* | load/resolve agent JSON (behavior only — no `result_kind`) |
+| Task→agent + okf mapping | `runtime-queue/src/AgentProject.js` | tasks carry `agentId`, `result_kind`, `okf`, and transitions |
+| Prompt + retrieval | `AgentWorker.js` + `memoryPrompt.js` | expose the task's `result_kind` + the agent; retrieval already wired |
 | Structured result | `AgentWorker.js` | parse runner JSON → `{status, summary, …}` |
-| Produce / gate / route | `runtime-queue/src/AgentVizor.js` | route by `result_kind`; conditional re-entry |
+| Produce / gate / route | `runtime-queue/src/AgentVizor.js` | route by the task's `result_kind`; conditional re-entry |
 | Store ops | `okf-memory` | `produceConcept`, `MemoryGate`, `retrieveFromBundle` |
 
 ## 5. Work breakdown (ordered; each item independently testable)
 
 ### WI-1 — Agent registry + task→agent association *(Phase 1a, new)*
-Load agent defs (registry schema incl. `result_kind`); `task({…, agentId, okf, transitions})`; resolve agent at dispatch, expose `result_kind` to worker + vizor.
-**DoD:** task resolves to its agent; `result_kind` available in dispatch + result-handling. **Anchor:** registry schema; invariant 4.
+Load agent defs (behavior only); `task({…, agentId, result_kind, okf, transitions})`; resolve agent at dispatch; expose the task's `result_kind` to worker + vizor.
+**DoD:** task resolves to its agent and the task's `result_kind` is available in dispatch + result-handling. **Anchor:** registry schema; project-graph IR; invariant 4.
 
 ### WI-2 — Structured results from the worker *(Phase 1b, new)*
 Result parser (default: first JSON object from stdout → `{status, summary, …}`; overridable via `onResult`); carry parsed result in the message payload.
@@ -146,7 +146,7 @@ Per-run `bundleDir`; wire `makeMemoryPrompt({ bundleDir })` as `onPrompt`.
 **DoD:** a downstream stage's prompt provably contains upstream context. **Anchor:** roadmap "Retrieval"; invariants 2, and criterion 4.
 
 ### WI-4 — Produce context at the vizor seam *(Phase 2, port)*
-On a `result_kind: context` success, build a concept spec from result + task `okf` and `produceConcept(bundleDir, spec)`; injected clock for deterministic timestamps. Outcome results write nothing to the store.
+On a task whose `result_kind` is `context` (success), build a concept spec from result + task `okf` and `produceConcept(bundleDir, spec)`; injected clock for deterministic timestamps. Outcome results write nothing to the store.
 **DoD:** each review writes a context concept; outcome stages write none. **Anchor:** GATE.md; invariants 2, 8.
 
 ### WI-5 — Conditional routing / re-entry in the vizor *(Phase 3, new — now in scope)*
@@ -187,7 +187,7 @@ Bring the harness up on **one component** end-to-end first (e.g. `CTGTestError`)
 - Runtime = the queue (all WIs in `runtime-queue/`) — invariant 1.
 - Agents stateless re: context; only the vizor touches the store (WI-4/6) — invariant 2.
 - All OKF logic imported from `okf-memory` — invariant 3.
-- `result_kind` declared + single-purpose agents (WI-1/8) — invariant 4.
+- `result_kind` declared on the task + single-behavior agents (WI-1/8) — invariant 4.
 - Outcome via workspace, context via store (WI-4) — invariants 5, 8.
 - Deterministic + gated (WI-6/9) — invariant 6.
 - Mirrors the real CTG pipeline (WI-8) — the "true to process" requirement.

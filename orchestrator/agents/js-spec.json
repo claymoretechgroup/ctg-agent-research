@@ -15,7 +15,6 @@
   "max_iterations": 20,
   "dispatch_timeout_seconds": 900,
   "execution_strategy": "delegate",
-  "result_kind": "context",
   "enabled": true,
-  "description": "Single-purpose JavaScript spec agent: realizes a language-agnostic design into a JavaScript implementation spec (context)."
+  "description": "Single-purpose JavaScript spec agent: realizes a language-agnostic design into a JavaScript implementation spec."
 }

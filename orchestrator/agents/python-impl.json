@@ -18,7 +18,6 @@
   "max_iterations": 20,
   "dispatch_timeout_seconds": 900,
   "execution_strategy": "delegate",
-  "result_kind": "outcome",
   "enabled": true,
-  "description": "Single-purpose Python implementation agent: implements code from spec and tests (outcome)."
+  "description": "Single-purpose Python implementation agent: implements code from spec and tests."
 }

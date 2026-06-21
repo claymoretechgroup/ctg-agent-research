@@ -17,7 +17,6 @@
   "max_iterations": 12,
   "dispatch_timeout_seconds": 900,
   "execution_strategy": "delegate",
-  "result_kind": "context",
   "enabled": true,
   "description": "Stage-1 design agent that drafts or revises language-agnostic design documents for the code-generation pipeline."
 }
