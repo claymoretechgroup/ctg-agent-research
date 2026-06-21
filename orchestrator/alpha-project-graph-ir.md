@@ -51,9 +51,12 @@ Minimal task shape:
   (context → OKF store; outcome → work plane). A task property, not an agent
   property, because routing is goal-relative. See
   `result-classification-contract-alpha.md`.
-- input_artifact_ref
-- output_artifact_ref
 - transitions
+
+I/O is **not** declared on the task. Locations are derived from the run
+workspace + task identity by convention (work plane = the shared workspace
+tree; context = `<workspaceDir>/.okf/`); inputs come from the workspace
+(outcome) or retrieval (context). See `workspace-io-convention-alpha.md`.
 
 ## Transition model
 
@@ -125,8 +128,6 @@ Persistence later:
       "description": "string",
       "proposed_assigned_agent_id": 1,
       "result_kind": "context",
-      "input_artifact_ref": null,
-      "output_artifact_ref": "artifact:x",
       "transitions": {
         "completed": "next_task_id",
         "changes_requested": "prior_task_id",
@@ -153,8 +154,7 @@ Persistence later:
       "title": "Write language-agnostic design doc",
       "description": "Create a language-agnostic design document describing behavior and interfaces.",
       "proposed_assigned_agent_id": 1,
-      "input_artifact_ref": null,
-      "output_artifact_ref": "artifact:design_generic",
+      "result_kind": "context",
       "transitions": {
         "completed": "design_language",
         "failed": "WAIT"
@@ -165,8 +165,7 @@ Persistence later:
       "title": "Write language-specific design doc",
       "description": "Transform the generic design into a language-specific design suitable for implementation.",
       "proposed_assigned_agent_id": 2,
-      "input_artifact_ref": "artifact:design_generic",
-      "output_artifact_ref": "artifact:design_language",
+      "result_kind": "context",
       "transitions": {
         "completed": "write_tests",
         "failed": "WAIT"
@@ -177,8 +176,7 @@ Persistence later:
       "title": "Write tests",
       "description": "Generate tests from the language-specific design.",
       "proposed_assigned_agent_id": 3,
-      "input_artifact_ref": "artifact:design_language",
-      "output_artifact_ref": "artifact:tests",
+      "result_kind": "outcome",
       "transitions": {
         "completed": "implementation",
         "failed": "WAIT"
@@ -189,8 +187,7 @@ Persistence later:
       "title": "Implement code",
       "description": "Implement the feature to satisfy the design and tests.",
       "proposed_assigned_agent_id": 4,
-      "input_artifact_ref": "artifact:tests",
-      "output_artifact_ref": "artifact:implementation",
+      "result_kind": "outcome",
       "transitions": {
         "completed": "run_tests",
         "failed": "WAIT"
@@ -201,8 +198,7 @@ Persistence later:
       "title": "Run tests",
       "description": "Execute the generated test suite against the implementation.",
       "proposed_assigned_agent_id": 4,
-      "input_artifact_ref": "artifact:implementation",
-      "output_artifact_ref": "artifact:test_results",
+      "result_kind": "outcome",
       "transitions": {
         "completed": "review_code",
         "failed": "implementation"
@@ -213,8 +209,7 @@ Persistence later:
       "title": "Review code quality",
       "description": "Review the implementation for quality and correctness.",
       "proposed_assigned_agent_id": 5,
-      "input_artifact_ref": "artifact:implementation",
-      "output_artifact_ref": "artifact:review_feedback",
+      "result_kind": "context",
       "transitions": {
         "completed": "END",
         "changes_requested": "implementation"
@@ -228,6 +223,7 @@ Persistence later:
 
 - Exact allowed transition keys for alpha
 - Whether `WAIT` is needed immediately or only `END` plus task IDs
-- Exact artifact reference conventions
+- (Resolved) Artifact refs dropped from the task; I/O is by workspace
+  convention — see `workspace-io-convention-alpha.md`
 - Whether assignment is always a second pass or may be bundled into final reviewed IR
 - How reviewed IR maps into SQLite records after execution model stabilizes

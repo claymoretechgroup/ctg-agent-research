@@ -107,19 +107,16 @@ Examples:
 
 The planner may propose assignments, but assignment remains conceptually separable from planning.
 
-## Artifact reference rules
-`input_artifact_ref` and `output_artifact_ref`:
-- may be `null`
-- may be a string reference
-- recommended format: `artifact:<name>`
+## Artifact reference rules — SUPERSEDED
 
-Examples:
-- `artifact:design_generic`
-- `artifact:tests`
-- `artifact:implementation`
-- `artifact:review_feedback`
-
-Alpha assumes at most one input artifact ref and one output artifact ref per task.
+> **Superseded:** tasks no longer carry `input_artifact_ref` /
+> `output_artifact_ref`. I/O location is derived from the run workspace + task
+> identity by convention, and each task declares `result_kind` for routing.
+> See `alpha-project-graph-ir.md` (task shape) and
+> `workspace-io-convention-alpha.md`. The planner emits **no** artifact refs.
+>
+> (Other examples in this doc that still show `artifact:*` refs are historical
+> and pending reconciliation.)
 
 ## Transition rules
 `transitions` is a mapping from a result key to either:

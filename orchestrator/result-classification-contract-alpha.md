@@ -7,6 +7,7 @@ declared on the **task**, not the agent.
 Related:
 - `alpha-project-graph-ir.md` (the task-level `result_kind` field)
 - `agent-registry-json-schema.md` (agents carry behavior only — no `result_kind`)
+- `workspace-io-convention-alpha.md` (where tasks read/write — by convention)
 - `../okf-memory/docs/OKF-MEMORY-PROFILE.md` (what context artifacts are)
 - `../okf-memory/docs/GATE.md` (gating context before it enters the store)
 
@@ -15,7 +16,8 @@ Related:
 Work in this system runs on two planes that must not be conflated:
 
 - **Work plane** — the deliverable being built (code, patches). Owned by
-  **agents**, carried by the task's `inputs`/`outputs`. Not OKF.
+  **agents**, living in the run's shared workspace (located by convention, not
+  declared on the task). Not OKF.
 - **Context plane** — the durable knowledge that informs the work (review
   feedback, decisions, rationale, constraints discovered). Owned by the
   **orchestrator**, stored as OKF. Outlives the task; accumulates across runs.
@@ -108,7 +110,7 @@ agent returns a structured result (payload included)
         ↓
 orchestrator routes by the task's result_kind:
    context  → commit the context delta to the OKF store, then GATE it
-   outcome  → advance the work plane via the task's outputs
+   outcome  → advance the work plane (the run's shared workspace)
 ```
 
 The **gate** (okf-memory Tier-1 validation) validates the context delta

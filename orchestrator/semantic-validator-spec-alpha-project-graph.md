@@ -123,19 +123,11 @@ Rule:
 Alpha recommendation:
 - disabled or missing agents should fail semantic validation before review/execution
 
-## 12. Artifact refs should be syntactically consistent
-Rule:
-- if `input_artifact_ref` or `output_artifact_ref` is present, it should follow the agreed alpha convention
-
-Alpha recommendation:
-- require `artifact:<name>` format
-
-Examples:
-- valid: `artifact:tests`
-- invalid: `tests_output`
-
-Why:
-- consistent refs make prompt building and downstream handling simpler
+## 12. Artifact refs — SUPERSEDED (no longer validated)
+Tasks no longer carry `input_artifact_ref` / `output_artifact_ref`; I/O is by
+workspace convention (`workspace-io-convention-alpha.md`). This check is
+obsolete. Validate each task's `result_kind` (`context` | `outcome`) instead.
+(Other incidental artifact-ref mentions in this doc are superseded likewise.)
 
 ## 13. Planner output should not be empty or underspecified
 Rule:
