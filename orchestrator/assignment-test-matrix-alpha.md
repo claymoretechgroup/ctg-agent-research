@@ -1,5 +1,14 @@
 # Assignment Test Matrix for Alpha
 
+> **Note — task shape is partially superseded.** The example task objects below
+> still show `input_artifact_ref` / `output_artifact_ref`. Those fields were
+> dropped in favor of the workspace-I/O convention (see
+> `planner-contract-alpha-project-graph-ir.md` and
+> `workspace-io-convention-alpha.md`); the current task shape is
+> `{ id, agent, result_kind, transitions }`. This matrix validates the
+> **assignment pass** (task → agent), which is unaffected by the artifact-ref
+> removal — read the `*_artifact_ref` lines as historical illustration only.
+
 ## Goal
 Define deterministic assignment-pass test cases for the current alpha roster and assignment contract.
 

@@ -16,7 +16,7 @@
     "orchestration",
     "poc"
   ],
-  "license": "MIT",
+  "license": "Apache-2.0",
   "dependencies": {
     "ctg-js-test": "github:claymoretechgroup/ctg-js-test"
   }

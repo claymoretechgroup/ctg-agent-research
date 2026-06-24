@@ -44,7 +44,7 @@ better by accumulating inspectable context, not by drifting behavior.
 - `okf-memory/docs/ARTIFACT-TYPES.md` — the concept vocabulary
 - `orchestrator/result-classification-contract-alpha.md` — two planes,
   result-as-two-streams, `result_kind`, the artifact-vs-knowledge test
-- `orchestrator/agent-registry-json-schema.md` — `result_kind` field
+- `orchestrator/agent-registry-json-schema.md` — agents carry behavior only (no `result_kind`; the task declares it)
 
 ## Invariants (guardrails — every change must preserve these)
 
@@ -110,9 +110,10 @@ The queue currently has no agent association, no `result_kind` awareness,
 and no structured result. These are prerequisites for write/gate.
 
 - [ ] **Per-task agent association** in `AgentProject`/dispatch — a task
-      carries its agent (and thus its `result_kind`).
-      *Done when:* a task resolves to a registry agent and its `result_kind`
-      is available at dispatch. *Anchor:* agent-registry schema.
+      carries its agent and, independently, its own `result_kind` (the agent
+      contributes behavior only; `result_kind` is task-owned and goal-relative).
+      *Done when:* a task resolves to a registry agent and the task's
+      `result_kind` is available at dispatch. *Anchor:* agent-registry schema.
 - [ ] **Structured result** from `AgentWorker` — beyond DONE/FAIL/ERROR,
       carry the result payload (incl. the context delta for context agents).
       *Done when:* a context-kind task returns a payload the orchestration
@@ -121,7 +122,7 @@ and no structured result. These are prerequisites for write/gate.
 
 ### Phase 2 — write path: produce (context delta → store)
 
-- [ ] **Produce at the `AgentVizor` seam** — on a result, if the agent's
+- [ ] **Produce at the `AgentVizor` seam** — on a result, if the task's
       `result_kind` is `context`, build a concept spec and call
       `produceConcept` into the run bundle. Import from `okf-memory`.
       *Done when:* a context-producing task writes an OKF concept to the run
